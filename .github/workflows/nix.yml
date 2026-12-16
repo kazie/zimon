@@ -10,7 +10,7 @@ name: Nix
 # approves them; they run, and the PR's auto-merge goes ahead. (Runs started by workflow_dispatch instead
 # don't count for a PR's checks: tried 2026-11-21 on #7.) If the approval is refused, the PR is assigned to
 # the owner with a comment saying what to click. If Nix failed for any other reason, vendor-hash fails too
-# and dependabot-attention.yml assigns the PR.
+# and the attention job (dependabot-attention.yml) assigns the PR.
 on:
   push:
     branches: [master]
@@ -91,3 +91,13 @@ jobs:
           auto-merge does the rest."
             exit 1
           fi
+
+  attention:
+    # A failed Dependabot PR is assigned to the owner (see dependabot-attention.yml), unless vendor-hash
+    # has replaced the failed commit with its fix.
+    needs: [flake, vendor-hash]
+    if: failure()
+    permissions:
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/dependabot-attention.yml

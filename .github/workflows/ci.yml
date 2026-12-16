@@ -41,3 +41,12 @@ jobs:
           go-version-file: go.mod
           cache: false # the cache key is shared; let the test job fill it
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+  attention:
+    # A failed Dependabot PR is assigned to the owner (see dependabot-attention.yml).
+    needs: [test, vuln]
+    if: failure()
+    permissions:
+      pull-requests: write
+      issues: write
+    uses: ./.github/workflows/dependabot-attention.yml
