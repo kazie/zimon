@@ -2,14 +2,14 @@ name: Dependabot needs attention
 
 # When a check fails on a Dependabot PR, its auto-merge will never go through, so the PR is assigned to
 # the repo owner: the assignment is the notification that a person is needed.
+# Called as the last job of CI and Nix, with `needs:` on their other jobs and `if: failure()`. Not a
+# workflow_run listener: GitHub starts no workflow for events caused by GITHUB_TOKEN, so it never saw the
+# runs on the Nix vendor-hash job's commit (pushed with GITHUB_TOKEN, approved by that job), and failures
+# there went unnoticed (#14, 2026-12).
 # Only while the failed commit is still the PR's head: a failure on a commit that has since been replaced
-# (a rebase, a fix pushed by a workflow) needs nobody. The PR is looked up by branch and commit, because a
-# re-run started by workflow_dispatch carries no PR number.
-# workflow_run always runs this file from the default branch.
+# (a rebase, vendor-hash's fix) needs nobody.
 on:
-  workflow_run:
-    workflows: [ CI, Nix ]
-    types: [ completed ]
+  workflow_call:
 
 permissions:
   pull-requests: write
@@ -17,21 +17,18 @@ permissions:
 
 jobs:
   assign:
-    if: >-
-      (github.event.workflow_run.event == 'pull_request' ||
-       github.event.workflow_run.event == 'workflow_dispatch') &&
-      github.event.workflow_run.conclusion == 'failure' &&
-      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-24.04
     env:
-      BRANCH: ${{ github.event.workflow_run.head_branch }}
-      SHA: ${{ github.event.workflow_run.head_sha }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
       OWNER: ${{ github.repository_owner }}
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - run: |
-          prs=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$OWNER:$BRANCH" \
-            -q '.[] | select(.head.sha == env.SHA) | .number')
-          for pr in $prs; do
-            gh api "repos/$GITHUB_REPOSITORY/issues/$pr/assignees" -f "assignees[]=$OWNER" --silent
-          done
+          head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" -q .head.sha)
+          if [ "$head" != "$SHA" ]; then
+            echo "The PR has moved on to $head; nothing to do"
+            exit 0
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/assignees" -f "assignees[]=$OWNER" --silent
