@@ -1,5 +1,5 @@
-# Weekly update PRs for Go modules, the GitHub Actions in .github/workflows,
-# and the container base images in the Containerfile (Go, kiwix-serve).
+# Update PRs: weekly for Go modules and the GitHub Actions in .github/workflows, daily for the container
+# base images in the Containerfile (Go, kiwix-serve).
 # After a gomod update, the Nix workflow's vendor-hash job fixes vendorHash in flake.nix on the PR.
 # After a kiwix-serve update, run `just pin-kiwix`.
 version: 2
@@ -24,5 +24,7 @@ updates:
         patterns: ["*"]
   - package-ecosystem: docker
     directory: /
+    # Daily, so a fixed base image (a Node or Go security release) arrives within a day; a PR opens only when
+    # something is new.
     schedule:
-      interval: weekly
+      interval: daily
