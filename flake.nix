@@ -26,7 +26,7 @@
           # Update after changing go.mod or importing a package not used before (only
           # imported packages are vendored): build, copy the "got:" hash. On Dependabot's
           # Go modules PRs, the Nix workflow's vendor-hash job does it.
-          vendorHash = "sha256-hPFBH86t2dlWRilMoFss8P68wUdiaoc8HSOUfG2Zt9E=";
+          vendorHash = "sha256-yAw7E4IDjEv3Om6fu5iBRYI8ImsF6FtsLc4OM0JFPCI=";
           subPackages = [ "." ];
           env.CGO_ENABLED = 0;
           ldflags = [
