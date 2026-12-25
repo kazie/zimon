@@ -5,11 +5,15 @@
 chmod 755 bin/kiwix-serve
 env PATH=$WORK/bin${:}$PATH
 
-# --print shows the kiwix-serve command --plain runs, and writes library.xml
-# for it.
+# --print shows the kiwix-serve command --plain runs, and writes the library
+# files for it: kiwix-serve 4 reads library.opds, 3 reads library.xml.
 exec zimon serve --print
 cmpenv stdout print.txt
-exists $LIB/library.xml
+exists $LIB/library.xml $LIB/library.opds
+env FAKE_VERSION=3.8.2
+exec zimon serve --print
+stdout ' \S+/library\.xml$'
+env FAKE_VERSION=
 exec zimon serve --print --address all --port 9000
 stdout ' --port=9000 --address=all '
 
@@ -26,11 +30,13 @@ stderr '^✓ Serving 1 ZIM at http://localhost:9000/ \(Ctrl-C to stop\)$'
 ! stderr 'Only this computer'
 ! stderr 'library is empty'
 grep 'devdocs_en_bash_2026-10\.zim' $LIB/library.xml
+grep 'devdocs_en_bash_2026-10\.zim' $LIB/library.opds
 
 -- bin/kiwix-serve --
 #!/bin/sh
+if [ "$1" = --version ]; then echo "kiwix-tools ${FAKE_VERSION:-4.0.0}"; exit; fi
 echo "kiwix-serve $*"
 -- print.txt --
-$WORK/bin/kiwix-serve --library --monitorLibrary --nodatealiases --skipInvalid --port=8080 --address=127.0.0.1 $LIB/library.xml
+$WORK/bin/kiwix-serve --library --monitorLibrary --nodatealiases --skipInvalid --port=8080 --address=127.0.0.1 $LIB/library.opds
 -- run.txt --
-kiwix-serve --library --monitorLibrary --nodatealiases --skipInvalid --port=8080 --address=127.0.0.1 $LIB/library.xml
+kiwix-serve --library --monitorLibrary --nodatealiases --skipInvalid --port=8080 --address=127.0.0.1 $LIB/library.opds

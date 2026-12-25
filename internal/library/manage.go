@@ -77,13 +77,13 @@ func (m *Manager) Remove(ctx context.Context, keys []catalog.Key, keepFiles bool
 		}
 	}
 	// Like Install: library.xml must never list a file that is gone.
-	if err := m.writeLibraryXML(context.WithoutCancel(ctx), want); err != nil {
+	if err := m.writeLibrary(context.WithoutCancel(ctx), want); err != nil {
 		return plan, err
 	}
 	if err := applyAll(ctx, append(plan, forget...)); err != nil {
 		return plan, err
 	}
-	return plan, m.WriteLibraryXML(context.WithoutCancel(ctx))
+	return plan, m.WriteLibrary(context.WithoutCancel(ctx))
 }
 
 // Prune deletes superseded versions beyond keep_versions, partial downloads
@@ -96,7 +96,16 @@ func (m *Manager) Prune(ctx context.Context, dryRun bool) ([]Removed, error) {
 	if err != nil || dryRun {
 		return plan, err
 	}
-	return plan, applyAll(ctx, plan)
+	return plan, m.prune(ctx, plan)
+}
+
+// prune carries out a prune plan, first bringing the library files up to date:
+// an earlier write may have failed, leaving one listing a file that goes now.
+func (m *Manager) prune(ctx context.Context, plan []Removed) error {
+	if err := m.WriteLibrary(ctx); err != nil {
+		return err
+	}
+	return applyAll(ctx, plan)
 }
 
 // PruneConfirmed deletes what is still prunable among confirmed (by path):
@@ -111,7 +120,7 @@ func (m *Manager) PruneConfirmed(ctx context.Context, confirmed []Removed) ([]Re
 		ok[r.Path] = true
 	}
 	plan = slices.DeleteFunc(plan, func(r Removed) bool { return !ok[r.Path] })
-	return plan, applyAll(ctx, plan)
+	return plan, m.prune(ctx, plan)
 }
 
 func (m *Manager) prunePlan(ctx context.Context) ([]Removed, error) {

@@ -2,11 +2,14 @@
 package kiwix
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"strconv"
+	"strings"
+	"time"
 )
 
 // errNotInstalled means find found no kiwix-serve.
@@ -36,10 +39,30 @@ func find(configured, stateDir string) (string, error) {
 
 // Options for kiwix-serve.
 type Options struct {
-	Library   string // library.xml
+	Library   string // the file LibraryFor picks
 	Address   string // an IP, or all/ipv4/ipv6; empty leaves it to kiwix-serve (all)
 	Port      int
 	AttachPID int // exit when this process does (0: never)
+}
+
+// LibraryFor picks the library file bin reads: xml for kiwix-serve 3 and
+// older, opds for 4 and later, and for one that doesn't say.
+func LibraryFor(ctx context.Context, bin, xml, opds string) string {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "--version")
+	cmd.WaitDelay = time.Second // a wrapper script's child may keep stdout open
+	out, err := cmd.Output()
+	if err != nil {
+		return opds
+	}
+	// The first line is "kiwix-tools 3.8.2".
+	version, _ := strings.CutPrefix(string(out), "kiwix-tools ")
+	major, _, _ := strings.Cut(version, ".")
+	if n, err := strconv.Atoi(major); err == nil && n < 4 {
+		return xml
+	}
+	return opds
 }
 
 // Args builds the kiwix-serve command line. --nodatealiases gives every book

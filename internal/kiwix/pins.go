@@ -4,12 +4,12 @@ package kiwix
 
 // Version is the kiwix-tools release zimon serve fetches when kiwix-serve
 // isn't installed: the container image's.
-const Version = "3.8.2"
+const Version = "4.0.0"
 
 // Pins are Kiwix's archives of Version, by GOOS/GOARCH.
 var Pins = map[string]Pin{
-	"darwin/amd64": {Archive: "kiwix-tools_macos-x86_64-3.8.2.tar.gz", Size: 10817537, SHA256: "ae341280e97ad5902e7a4282a24340eac7d7061c267661c0ef2a88a34547f247"},
-	"darwin/arm64": {Archive: "kiwix-tools_macos-arm64-3.8.2.tar.gz", Size: 10283222, SHA256: "5c64d43176627e558a117146b02ea36b7da2b0cd3a332cbff075cde05d9585f9"},
-	"linux/amd64":  {Archive: "kiwix-tools_linux-x86_64-3.8.2.tar.gz", Size: 21661067, SHA256: "b0ae98dd344aa0469a15ab42feff6d5aafb79541a82fb4e2647c74b073123815"},
-	"linux/arm64":  {Archive: "kiwix-tools_linux-aarch64-3.8.2.tar.gz", Size: 20507463, SHA256: "a9898fc5363437327350db669bbc03dcc7ecfd498dae727d7184bebe77019514"},
+	"darwin/amd64": {Archive: "kiwix-tools_macos-x86_64-4.0.0.tar.gz", Size: 10650561, SHA256: "ee5cc55bbfc19e53de363f7522d766327e2ffe7ce1c51a5dfa780dd7268c0fa4"},
+	"darwin/arm64": {Archive: "kiwix-tools_macos-arm64-4.0.0.tar.gz", Size: 9962585, SHA256: "05517a349f61a4166e8311ed2c7dff067e9055d6c91016c8e10918e4be1f4af9"},
+	"linux/amd64":  {Archive: "kiwix-tools_linux-x86_64-4.0.0.tar.gz", Size: 35620502, SHA256: "15c1737f506181916b5c1785eec82b0ebb8f0a8b0fece821de2e25d3c83128e5"},
+	"linux/arm64":  {Archive: "kiwix-tools_linux-aarch64-4.0.0.tar.gz", Size: 28705877, SHA256: "e47f899d2a751768dd1607bb254d2f9d7add51bdb76bbb3a72885fff8d1e500d"},
 }

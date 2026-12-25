@@ -51,7 +51,7 @@ own build, which zimon serve fetches once into the state directory.`,
 			if err != nil {
 				return err
 			}
-			if err := m.EnsureLibraryXML(ctx); err != nil {
+			if err := m.EnsureLibrary(ctx); err != nil {
 				return err
 			}
 			files, err := m.Store.ActiveFiles(ctx)
@@ -67,12 +67,16 @@ own build, which zimon serve fetches once into the state directory.`,
 			if adminPort == 0 {
 				adminPort = cmp.Or(a.cfg.Serve.AdminPort, port+1)
 			}
-			opts := kiwix.Options{Library: a.cfg.LibraryXMLPath(), Address: address, Port: port}
+			opts := kiwix.Options{Address: address, Port: port}
+			libraryFor := func(bin string) string {
+				return kiwix.LibraryFor(ctx, bin, a.cfg.LibraryXMLPath(), a.cfg.LibraryOPDSPath())
+			}
 			if printOnly {
 				bin, err := a.kiwixFetcher().Locate(a.cfg.Serve.KiwixServePath, a.cfg.StateDir)
 				if err != nil && !errors.Is(err, kiwix.ErrNotFetched) { // that one is where --plain fetches it
 					bin = "kiwix-serve"
 				}
+				opts.Library = libraryFor(bin)
 				a.out.Println(shell.Quote(append([]string{bin}, kiwix.Args(opts)...)))
 				return nil
 			}
@@ -109,6 +113,7 @@ own build, which zimon serve fetches once into the state directory.`,
 			}
 			if plain {
 				a.close() // release the database before exec
+				opts.Library = libraryFor(bin)
 				return kiwix.Exec(bin, kiwix.Args(opts))
 			}
 			srv := server.New(m, bin)

@@ -20,7 +20,7 @@ RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH \
 
 # kiwix-serve, busybox and dumb-init on Alpine; it runs as "user" (uid 1001),
 # who owns /data.
-FROM ghcr.io/kiwix/kiwix-serve:3.8.2
+FROM ghcr.io/kiwix/kiwix-serve:4.0.0
 COPY --from=build /out/zimon /usr/local/bin/zimon
 COPY contrib/container/config.toml /etc/zimon/config.toml
 COPY contrib/container/entrypoint.sh /usr/local/bin/zimon-entrypoint
