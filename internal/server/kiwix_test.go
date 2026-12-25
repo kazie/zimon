@@ -51,7 +51,7 @@ func TestRealKiwixServe(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := m.WriteLibraryXML(ctx); err != nil {
+	if err := m.WriteLibrary(ctx); err != nil {
 		t.Fatal(err)
 	}
 

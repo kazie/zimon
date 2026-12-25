@@ -18,7 +18,7 @@ exec zimon doctor
 stderr '^✓ catalog: \d+ entries, fetched moments ago$'
 stderr '^✓ space: 2\.00 MB on disk, .* free$'
 stderr '^✓ library: 1 file on disk, as the database says$'
-stderr '^✓ library\.xml: lists the library''s files$'
+stderr '^✓ library files: list the library''s files$'
 stderr '^✓ All is well\.$'
 
 # Things worth a look: a ZIM zimon doesn't know, leftovers, a typo in
@@ -44,7 +44,7 @@ rm $LIB/devdocs_en_bash_2026-10.zim
 cp remotes.toml $LIB/library.xml
 ! exec zimon doctor
 stderr '^✗ library: 1 file is missing from the library folder: devdocs_en_bash$'
-stderr '^✗ library\.xml: lists other files than the database has$'
+stderr '^✗ library files: list other files than the database has$'
 stderr '^✗ 2 problems found$'
 
 # A mistake in collections.toml is named as such.

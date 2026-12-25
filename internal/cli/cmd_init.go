@@ -112,7 +112,7 @@ func (a *app) runInit(announce bool) error {
 const configHelp = `Print the effective configuration as TOML.
 
 Settings:
-  library_dir       where ZIM files and library.xml live
+  library_dir       where ZIM files and the library files live
   state_dir         where the database and lock file live
   library_file      what the library should contain (default: library.toml next to config.toml)
   languages         default language filter for search and browse ([] = all;

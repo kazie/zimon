@@ -274,17 +274,17 @@ func (d *doctor) files(m *library.Manager) {
 		d.note("library folder", fmt.Sprintf("%s zimon doesn't know: %s", ui.Count(len(strangers), "ZIM", "ZIMs"), strings.Join(strangers, ", ")),
 			"zimon add ./FILE takes one into the library (zimon add NAME, for a release from the catalog); or delete it.")
 	}
-	switch matches, err := m.LibraryXMLMatches(d.ctx); {
+	switch matches, err := m.LibraryMatches(d.ctx); {
 	case errors.Is(err, os.ErrNotExist) && len(all) > 0:
-		d.note("library.xml", "missing", "zimon serve writes it when it starts.")
+		d.note("library files", "missing", "zimon serve writes them when it starts.")
 	case errors.Is(err, os.ErrNotExist):
 	case err != nil:
-		d.problem("library.xml", err.Error(), "")
+		d.problem("library files", err.Error(), "")
 	case !matches:
-		d.problem("library.xml", "lists other files than the database has",
-			"Delete "+ui.Tilde(m.Cfg.LibraryXMLPath())+": zimon serve writes it again when it starts.")
+		d.problem("library files", "list other files than the database has",
+			"Delete "+ui.Tilde(m.Cfg.LibraryXMLPath())+" and "+ui.Tilde(m.Cfg.LibraryOPDSPath())+": zimon serve writes them again when it starts.")
 	default:
-		d.ok("library.xml", "lists the library's files")
+		d.ok("library files", "list the library's files")
 	}
 	if plan, err := task.PrunePlan(d.ctx, m); err == nil && len(plan) > 0 {
 		d.note("leftovers", fmt.Sprintf("%s from old versions and stopped downloads", ui.Size(api.Total(plan))), "zimon prune shows and deletes them.")

@@ -223,7 +223,7 @@ func newHTTPServer(h http.Handler) *http.Server {
 func (s *Server) kiwixBin() string { return *s.bin.Load() }
 
 // fetchRetry waits a minute after the first failed fetch, doubling up to an
-// hour: the archive is 10–20 MB.
+// hour: the archive is 10–36 MB.
 func fetchRetry(attempt int) time.Duration { return min(time.Minute<<min(attempt, 6), time.Hour) }
 
 // fetchTries is how often fetchKiwix tries: over about a day with fetchRetry.
@@ -302,7 +302,9 @@ func (s *Server) startKiwix(ctx context.Context, addr string) (*proc, error) {
 	if err != nil {
 		return nil, err
 	}
-	args := kiwix.Args(kiwix.Options{Library: s.Manager.Cfg.LibraryXMLPath(), Address: "127.0.0.1", Port: port, AttachPID: os.Getpid()})
+	cfg := s.Manager.Cfg
+	library := kiwix.LibraryFor(ctx, s.kiwixBin(), cfg.LibraryXMLPath(), cfg.LibraryOPDSPath())
+	args := kiwix.Args(kiwix.Options{Library: library, Address: "127.0.0.1", Port: port, AttachPID: os.Getpid()})
 	cmd := exec.CommandContext(ctx, s.kiwixBin(), args...)
 	cmd.Stdout = io.Discard // it announces its private address, which nobody should use
 	cmd.Stderr = logWriter{s}

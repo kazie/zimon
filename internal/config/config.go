@@ -31,7 +31,7 @@ const (
 
 // Config is the on-disk configuration.
 type Config struct {
-	LibraryDir    string         `toml:"library_dir" comment:"Where ZIM files and library.xml live."`
+	LibraryDir    string         `toml:"library_dir" comment:"Where ZIM files and kiwix-serve's library files live."`
 	StateDir      string         `toml:"state_dir" comment:"Where zimon keeps its database and lock file, and kiwix-serve when zimon serve fetches it."`
 	LibraryFile   string         `toml:"library_file" comment:"What the library should contain (collections, levels, hand-picked ZIMs). Empty means library.toml next to this file."`
 	Languages     []string       `toml:"languages" comment:"Languages shown by default in search and browse (ISO 639-3, e.g. eng, swe). Empty means all."`
@@ -316,8 +316,11 @@ func (c *Config) LockPath() string { return filepath.Join(c.StateDir, "zimon.loc
 // ServeLockPath is the lock file that keeps to one zimon serve per state_dir.
 func (c *Config) ServeLockPath() string { return filepath.Join(c.StateDir, "serve.lock") }
 
-// LibraryXMLPath is the kiwix-serve library file.
+// LibraryXMLPath is the library file for kiwix-serve 3.x.
 func (c *Config) LibraryXMLPath() string { return filepath.Join(c.LibraryDir, "library.xml") }
+
+// LibraryOPDSPath is the library file for kiwix-serve 4 and later.
+func (c *Config) LibraryOPDSPath() string { return filepath.Join(c.LibraryDir, "library.opds") }
 
 // PartialDir holds in-progress downloads. It sits inside the library dir so the
 // final rename stays on one filesystem.

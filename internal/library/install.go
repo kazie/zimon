@@ -92,7 +92,7 @@ func (m *Manager) installed(ctx context.Context, e catalog.Entry) (*store.File, 
 	if err := m.Store.DeleteDownload(ctx, e.UUID); err != nil {
 		return nil, err
 	}
-	return f, m.WriteLibraryXML(ctx)
+	return f, m.WriteLibrary(ctx)
 }
 
 // Source is a place to download a release from instead of Kiwix's mirrors:
@@ -272,7 +272,7 @@ func (m *Manager) record(ctx context.Context, e catalog.Entry, p placed, obs Obs
 	}
 	// library.xml lists active files only: point it at the new file before any
 	// old one is deleted, so a crash in between never leaves it dangling.
-	if err := m.WriteLibraryXML(ctx); err != nil {
+	if err := m.WriteLibrary(ctx); err != nil {
 		return nil, err
 	}
 	if err := m.Store.DeleteDownload(ctx, e.UUID); err != nil {
@@ -316,7 +316,7 @@ func (m *Manager) rename(ctx context.Context, f *store.File, to string) error {
 		return err
 	}
 	f.Path = to
-	if err := m.WriteLibraryXML(ctx); err != nil {
+	if err := m.WriteLibrary(ctx); err != nil {
 		return err
 	}
 	syncDir(m.Cfg.LibraryDir)

@@ -35,7 +35,7 @@ With Nix: `nix run github:kazie/zimon -- search wikipedia`, or add the flake's
 
 Books open in `kiwix-serve` from [kiwix-tools](https://github.com/kiwix/kiwix-tools).
 You don't need to install it: when there's none on your `PATH`, `zimon serve`
-fetches Kiwix's own build (10–21 MB) once, in the background (the start page
+fetches Kiwix's own build (10–36 MB) once, in the background (the start page
 works meanwhile, and it tries again if the network is down), checks it against
 the SHA-256 that this zimon release pins, and keeps it in the state folder.
 Your distro's `kiwix-tools` package, or `serve.kiwix_serve_path`, takes
@@ -161,7 +161,7 @@ it has been verified, and the old one is deleted afterwards (set
 - `zimon prune` cleans up old versions and abandoned partial downloads.
 - `zimon doctor` checks everything at once: config.toml and library.toml, the
   folders, the free space against the budget, the database, the library folder
-  against the database (and library.xml), leftovers for prune, the catalog's
+  against the database (and the library files), leftovers for prune, the catalog's
   age, kiwix-serve, who holds the lock, and whether the remotes answer. It says
   how to fix what it finds, and exits 1 on a problem, so it also suits a
   monitoring script. It works even when a config file has a mistake.
@@ -184,9 +184,9 @@ Kiwix if it isn't installed; see [Install](#install)). `/library` is kiwix-serve
 
 ![The start page of zimon serve](docs/img/serve-portal.png)
 
-Every `add`, `update` and `remove` rewrites the `library.xml` that
-kiwix-serve reads, and it picks up the change by itself, so you never need to
-restart anything. Book URLs leave out the release date
+Every `add`, `update` and `remove` rewrites `library.xml` (read by
+kiwix-serve 3) and `library.opds` (read by kiwix-serve 4), and kiwix-serve
+picks up the change by itself, so you never need to restart anything. Book URLs leave out the release date
 (`/content/wikipedia_en_all_nopic/`), so bookmarks keep working after updates.
 Book icons come from the Kiwix catalog the first time the page shows them and
 are kept, so the page works offline afterwards. The footer, here and on the
@@ -711,7 +711,7 @@ in `$EDITOR`. The file is `$ZIMON_CONFIG` or `~/.config/zimon/config.toml`.
 
 | Setting | Default | What it does |
 |---|---|---|
-| `library_dir` | `~/.local/share/zimon/library` | Where ZIM files and `library.xml` live |
+| `library_dir` | `~/.local/share/zimon/library` | Where ZIM files, `library.xml` and `library.opds` live |
 | `library_file` | `library.toml` next to the config | What the library should contain (see below) |
 | `state_dir` | `~/.local/share/zimon` | Database, lock file and book icons |
 | `languages` | system language + `"eng"` | Default language filter for search and browse (`[]` = all) |
@@ -757,7 +757,8 @@ golangci-lint run
 ```
 
 For pinned tools, use the Nix dev shell: `direnv allow` (or `nix develop`)
-gives you Go, golangci-lint, goreleaser, govulncheck, just, kiwix-tools, sqlc and vhs.
+gives you Go, golangci-lint, goreleaser, govulncheck, just, sqlc and vhs, and on Linux kiwix-tools: Kiwix's build of
+the release `internal/kiwix/pins.go` pins.
 `nix flake check` runs the test suite inside the Nix sandbox, checks that
 the database code is up to date with its SQL, and on Linux runs the NixOS
 module in a VM (`nix build .#checks.x86_64-linux.nixos`). The `justfile`

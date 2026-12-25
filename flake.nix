@@ -16,6 +16,15 @@
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       version = self.shortRev or self.dirtyShortRev or "dev";
+      # Temporary (see nix/kiwix-tools.nix): warns once nixpkgs has caught up.
+      kiwixTools =
+        pkgs:
+        let
+          pinned = pkgs.callPackage ./nix/kiwix-tools.nix { };
+        in
+        pkgs.lib.warnIf (pkgs.lib.versionAtLeast pkgs.kiwix-tools.version pinned.version)
+          "nixpkgs has kiwix-tools ${pkgs.kiwix-tools.version}: delete nix/kiwix-tools.nix and use pkgs.kiwix-tools"
+          pinned;
     in
     {
       packages = forAllSystems (pkgs: {
@@ -83,7 +92,7 @@
             # The server tests run the real kiwix-serve when it is there.
             nativeCheckInputs =
               (old.nativeCheckInputs or [ ])
-              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.kiwix-tools ];
+              ++ pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [ (kiwixTools pkgs) ];
           });
         }
         // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
@@ -107,7 +116,7 @@
               vhs
             ]
             # kiwix-serve and zimdump, for `zimon serve` and poking at ZIM files.
-            ++ lib.optionals stdenv.hostPlatform.isLinux [ kiwix-tools ];
+            ++ lib.optionals stdenv.hostPlatform.isLinux [ (kiwixTools pkgs) ];
         };
       });
 
