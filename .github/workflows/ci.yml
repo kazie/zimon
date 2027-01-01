@@ -26,7 +26,7 @@ jobs:
         run: |
           go run ./tools/coversummary cover.out | tee coverage.txt
           { echo '### Coverage'; echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v10
         with:
           version: v2.15.0
 
